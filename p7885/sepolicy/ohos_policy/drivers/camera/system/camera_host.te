@@ -100,6 +100,9 @@ allowxperm camera_host dev_sprd_file:chr_file ioctl { 0x6d01 0x6d04 };
 # avc:  denied  { ioctl } for  pid=820 comm="jpg_msg" path="/dev/sprd_jpg" dev="tmpfs" ino=367 ioctlcmd=0x6d0c scontext=u:r:camera_host:s0 tcontext=u:object_r:dev_sprd_file:s0 tclass=chr_file permissive=1
 allowxperm camera_host dev_sprd_file:chr_file ioctl { 0x6d03 0x6d05 0x6d08 0x6d0b 0x6d06 0x6d0e 0x6d0c };
 
+# VSP commands used by direct UVC H.264 and H.265 decoding in camera_host.
+allowxperm camera_host dev_sprd_file:chr_file ioctl { 0x6d07 0x6d0a 0x6d0d 0x6d0f 0x6d11 0x6d12 };
+
 # avc:  denied  { ioctl } for  pid=3290 comm="OS_IPC_3_3644" path="/dev/vpu_enc0" dev="tmpfs" ino=577 ioctlcmd=0x6d0a scontext=u:r:camera_host:s0 tcontext=u:object_r:dev_file:s0 tclass=chr_file permissive=0
 # avc:  denied  { ioctl } for  pid=3290 comm="OS_IPC_3_3644" path="/dev/vpu_enc0" dev="tmpfs" ino=577 ioctlcmd=0x6d0e scontext=u:r:camera_host:s0 tcontext=u:object_r:dev_file:s0 tclass=chr_file permissive=0
 # avc:  denied  { ioctl } for  pid=3290 comm="OS_IPC_3_3644" path="/dev/vpu_enc0" dev="tmpfs" ino=577 ioctlcmd=0x6d0d scontext=u:r:camera_host:s0 tcontext=u:object_r:dev_file:s0 tclass=chr_file permissive=0
