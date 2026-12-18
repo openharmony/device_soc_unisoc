@@ -132,6 +132,7 @@ ohos_shared_library("display_gralloc") {
   ]
 
   output_name = "display_gralloc"
+  defines = [ "UNISOC_ARM_GRALLOC_1123" ]
   cflags = [ "-Wno-macro-redefined" ]
   deps = [
     "//third_party/libdrm:libdrm",

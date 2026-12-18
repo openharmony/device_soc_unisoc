@@ -1,0 +1,10 @@
+import("//build/ohos.gni")
+import("//device/soc/unisoc/p7885/unisoc_wrapper/unisoc_wrapper.gni")
+
+ohos_prebuilt_shared_library("common-V6-ndk") {
+    source = "lib64/libcommon-V6-ndk.z.so"
+    install_enable = true
+    install_images = [ chipset_base_dir ]
+    subsystem_name = "${SUBSYSTEM_NAME}"
+    part_name = "${PART_NAME}"
+}

@@ -1,0 +1,21 @@
+import("//build/ohos.gni")
+import("//device/soc/unisoc/p7885/unisoc_wrapper/unisoc_wrapper.gni")
+
+ohos_prebuilt_shared_library("gralloc_aidl_service") {
+    source = "lib64/libgralloc_aidl_service.z.so"
+    install_enable = true
+    install_images = [ chipset_base_dir ]
+    subsystem_name = "${SUBSYSTEM_NAME}"
+    part_name = "${PART_NAME}"
+}
+
+ohos_prebuilt_shared_library("mapper_unisoc_legacy") {
+    source = "lib64/mapper.unisoc_legacy.so"
+    relative_install_dir = "hw"
+    # The 64-bit Mali DDK opens /vendor/lib/hw/mapper.<suffix>.so.
+    symlink_target_name = [ "../../lib/hw/mapper.unisoc_legacy.so" ]
+    install_enable = true
+    install_images = [ chipset_base_dir ]
+    subsystem_name = "${SUBSYSTEM_NAME}"
+    part_name = "${PART_NAME}"
+}

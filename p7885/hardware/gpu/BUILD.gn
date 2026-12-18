@@ -54,9 +54,38 @@ ohos_prebuilt_shared_library( "mapper" ){
     subsystem_name = "${SUBSYSTEM_NAME}"
 }
 
+# Private allocator and mapper backends are distinct from the HIDL modules in hw/.
+ohos_prebuilt_shared_library("allocator_1123") {
+    source = "lib64/liballocator_1123.z.so"
+    output = "liballocator_1123.z.so"
+    install_enable = true
+    install_images = [ chipset_base_dir ]
+    part_name = "${PART_NAME}"
+    subsystem_name = "${SUBSYSTEM_NAME}"
+}
+
+ohos_prebuilt_shared_library("mapper_1123") {
+    source = "lib64/libmapper_1123.z.so"
+    output = "libmapper_1123.z.so"
+    install_enable = true
+    install_images = [ chipset_base_dir ]
+    part_name = "${PART_NAME}"
+    subsystem_name = "${SUBSYSTEM_NAME}"
+}
+
+ohos_prebuilt_shared_library("vulkan_unisoc_hal") {
+    source = "lib64/libvulkan_unisoc_hal.z.so"
+    relative_install_dir = "chipsetsdk"
+    install_enable = true
+    install_images = [ chipset_base_dir ]
+    part_name = "${PART_NAME}"
+    subsystem_name = "${SUBSYSTEM_NAME}"
+}
+
 ohos_prebuilt_shared_library( "GLES_mali" ){
-    deps = [ ":decrypt_gpu" ]
-    source = "$target_out_dir/lib64/libGLES_mali.z.so"
+    source = "lib64/libGLES_mali.z.so"
+    # Keep the copy output separate from the legacy archive extraction.
+    output = "libGLES_mali.z.so"
     relative_install_dir = "chipsetsdk"
     symlink_target_name = [
         "libEGL_impl.so",
@@ -87,6 +116,9 @@ group("gpu_vendor"){
         ":decrypt_gpu",
         ":allocator",
         ":mapper",
+        ":allocator_1123",
+        ":mapper_1123",
+        ":vulkan_unisoc_hal",
         ":GLES_mali",
         ":uis_vulkan_0.01_json",
     ]

@@ -37,6 +37,12 @@ group("unisoc_wrapper"){
         "system/memory/libdmabufheap:libaosp_dmabufheap",
         "system/memory/libmemion:libmemion",
         "system/memory/libvideosharememory:libvideo_share_memory",
+        "frameworks/native/libs/gralloc/aidl:gralloc_aidl_service",
+        "frameworks/native/libs/gralloc/aidl:mapper_unisoc_legacy",
+        "frameworks/native/libs/ui:gralloc5_loader",
+        "hardware/interfaces/graphics/allocator/aidl:allocator-V2-ndk",
+        "hardware/interfaces/graphics/common/aidl:common-V6-ndk",
+        "system/libbinder/ndk:binder_ndk",
     ]
 }
 

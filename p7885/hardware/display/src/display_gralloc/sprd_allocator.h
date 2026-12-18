@@ -43,7 +43,7 @@ protected:
 private:
     static int32_t GetHandleKey(const BufferHandle *handle);
 
-    NativeHandle *mHandle;
+    const NativeHandle *mHandle;
     uint32_t mStride;
     uint64_t mUsage;
     AdapterPixelFormat mFormat;

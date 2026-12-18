@@ -69,3 +69,6 @@ allow render_service data_service_el0_file:file { unlink create read write open 
 
 # avc:  denied  { add_name } for  pid=932 comm="RSUniRenderThre" name="shader_cache" scontext=u:r:render_service:s0 tcontext=u:object_r:data_service_el0_file:s0 tclass=dir permissive=1
 allow render_service data_service_el0_file:dir { add_name };
+
+# Mali checks the shared-attribute memfd when importing a gralloc buffer.
+allow render_service tmpfs:file { getattr };

@@ -75,6 +75,10 @@ SprdAllocator::~SprdAllocator()
 int32_t SprdAllocator::Init()
 {
     DISPLAY_LOGD();
+    const int32_t status = AdapterGraphicBufferInitialize();
+    DISPLAY_CHK_RETURN(status != 0, DISPLAY_FAILURE,
+        DISPLAY_LOGE("AIDL allocator/mapper initialization failed: %{public}d", status));
+    DISPLAY_LOGI("AIDL allocator V2 / mapper5 ready before HDI service registration");
     mHandle = nullptr;
     mStride = 0;
     mUsage = 0;
