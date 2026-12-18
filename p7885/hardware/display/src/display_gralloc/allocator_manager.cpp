@@ -100,10 +100,6 @@ int32_t AllocatorManager::Init()
     // first use sprd allocator
     std::shared_ptr<Allocator> sprdAllocator = std::make_shared<SprdAllocator>();
     int ret = sprdAllocator->Init();
-#ifdef UNISOC_ARM_GRALLOC_1123
-    DISPLAY_CHK_RETURN(ret != DISPLAY_SUCCESS, ret,
-        DISPLAY_LOGE("Required 1123 allocator initialization failed"));
-#endif
     if (ret == DISPLAY_SUCCESS) {
         frameBufferAllocator_ = sprdAllocator;
         allocator_ = sprdAllocator;
