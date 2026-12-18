@@ -2,7 +2,7 @@
    "file_format_version": "1.0.1",
    "ICD": {
       "library_path": "/vendor/lib64/chipsetsdk/libvulkan_unisoc_hal.z.so",
-      "api_version": "1.2.275",
+      "api_version": "1.4.349",
       "library_arch" : "64",
       "is_portability_driver": false
    }
