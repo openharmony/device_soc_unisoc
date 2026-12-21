@@ -14,7 +14,7 @@
 import("//build/ohos.gni")
 import("//device/soc/unisoc/p7885/soc_common.gni")
 
-CAMERA_TUNING_gc05a2_f_PATH="//device/soc/unisoc/p7885/hardware/camera_unisoc/soc_p7885/tuning/gc05a2_f"
+CAMERA_TUNING_gc05a2_f_PATH = "."
 
 ohos_prebuilt_etc("gc05a2_f_tuning1") {
   source = "${CAMERA_TUNING_gc05a2_f_PATH}/cfg.xml"
@@ -566,9 +566,6 @@ ohos_prebuilt_etc("gc05a2_f_tuning61") {
 }
 
 
-
-
-
 group("tuning_gc05a2_f") {
   deps = [
     ":gc05a2_f_tuning1",
@@ -634,4 +631,3 @@ group("tuning_gc05a2_f") {
     ":gc05a2_f_tuning61",
   ]
 }
-

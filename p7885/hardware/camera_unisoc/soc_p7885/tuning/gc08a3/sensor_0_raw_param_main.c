@@ -61,10 +61,11 @@ static struct SensorRawResolutionInfoTab s_0_trim_info = {
 
 /************************************************************************/
 
-static struct SensorRawIoctrl s_0_ioctrl = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+static struct SensorRawIoctrl s_0_ioctrl = {0, 0, 0, 0, 0, 0, 0, 0, 0,
+                                            0, 0, 0, 0, 0, 0, 0, 0};
 
 /********************************************************************************
- * static struct sensor_version_info s_****_version_info, **** is the sensor
+ * static struct SensorVersionInfo s_****_version_info, **** is the sensor
  *name . Param[2]/ Param[3] are ASCII values of the sensor name string ****.
  * Please modify the sensor name by using rename sensor function of the ISP
  *TOOL, then the Param[2]/ Param[3] are changed accordingly. NO modifying

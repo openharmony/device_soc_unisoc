@@ -305,6 +305,14 @@ ohos_prebuilt_shared_library("camerahal36") {
   install_enable = true
 }
 
+ohos_prebuilt_etc("camerahal37") {
+  source = "./dumpRaw"
+  module_install_dir = "bin"
+  install_images = [ chipset_base_dir ]
+  part_name = "${PART_NAME}"
+  subsystem_name = "${SUBSYSTEM_NAME}"
+  install_enable = true
+}
 
 
 group("cameraHalSo") {
