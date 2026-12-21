@@ -121,7 +121,8 @@
                 <filteritem type="filename" name="p7885/hardware/omx_il/components/video/avc/dec/hw/lib64/*.z.so" desc="Upstream closed-source lib dependency, keep as-is"/>
                 <filteritem type="filename" name="p7885/hardware/omx_il/components/video/avc/enc/hw/lib64/*.z.so" desc="Upstream closed-source lib dependency, keep as-is"/>
                 <filteritem type="filename" name="p7885/hardware/omx_il/components/video/hevc/dec/hw/lib64/*.z.so" desc="Upstream closed-source lib dependency, keep as-is"/>
-                <filteritem type="filename" name="p7885/hardware/omx_il/components/video/hevc/enc/hw/lib64/*.z.so" desc="Upstream closed-source lib dependency, keep as-is"/>
+		<filteritem type="filename" name="p7885/hardware/omx_il/components/video/hevc/enc/hw/lib64/*.z.so" desc="Upstream closed-source lib dependency, keep as-is"/>
+		<filteritem type="filename" name="p7885/hardware/camera_unisoc/soc_p7885/camera_hal/dumpRaw" desc="raw10 PIC dump"/>
             </filefilter>
 
         </filefilterlist>
