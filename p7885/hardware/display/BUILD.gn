@@ -15,6 +15,12 @@ import("//build/ohos.gni")
 import("//drivers/hdf_core/adapter/uhdf2/uhdf.gni")
 #import("//vendor/$product_company/$product_name/product.gni")
 import("//device/soc/unisoc/p7885/soc_common.gni")
+# redisp begin
+# The Redisp display path is selected by one argument, which is false by
+# default. With false no block between these marks acts, and every target of
+# this file is built by the rules it has always had.
+import("//device/soc/unisoc/p7885/hardware/display/redisp.gni")
+# redisp end
 
 UNISOC_WRAPPER_PATH = "//device/soc/unisoc/p7885/unisoc_wrapper"
 
@@ -98,6 +104,13 @@ ohos_shared_library("libdisplay_buffer_vdi_impl") {
   innerapi_tags = [ "passthrough" ]
   subsystem_name = "soc_p7885"
   part_name = "soc_p7885"
+  # redisp begin
+  # Framebuffer memory from the CMA heap, for the Redisp scan-out.
+  if (redisp_wukong100_kernel && redisp_p7885_cma_framebuffer) {
+    sources -= [ "src/display_gralloc/display_buffer_vdi_impl.cpp" ]
+    sources += [ "src/display_gralloc/redisp/display_buffer_vdi_impl.cpp" ]
+  }
+  # redisp end
 }
 
 ohos_shared_library("display_gralloc") {
@@ -198,6 +211,13 @@ ohos_shared_library("libdisplay_composer_vdi_impl") {
   install_images = [ chipset_base_dir ]
   subsystem_name = "soc_p7885"
   part_name = "soc_p7885"
+  # redisp begin
+  # The VDI over the Redisp session.
+  if (redisp_wukong100_kernel) {
+    sources -= [ "src/display_device/core/display_composer_vdi_impl.cpp" ]
+    sources += [ "src/display_device/redisp/display_composer_vdi_impl.cpp" ]
+  }
+  # redisp end
 }
 
 config("def_display_device_pub_config") {
@@ -247,6 +267,19 @@ ohos_shared_library("display_gfx") {
   install_images = [ chipset_base_dir ]
   subsystem_name = "soc_p7885"
   part_name = "soc_p7885"
+  # redisp begin
+  # The R9P0 graphics library beside a display that Redisp drives. The
+  # gsp_r9p0_cfg.h of the redisp directory is found before the original one.
+  if (redisp_wukong100_kernel) {
+    sources -= [ "src/display_gfx/display_gfx.cpp" ]
+    sources += [ "src/display_gfx/redisp/display_gfx.cpp" ]
+    include_dirs -= [ "src/display_gfx/gsp/include" ]
+    include_dirs += [
+      "src/display_gfx/redisp",
+      "src/display_gfx/gsp/include",
+    ]
+  }
+  # redisp end
 }
 
 ohos_shared_library("display_device") {
@@ -312,4 +345,53 @@ ohos_shared_library("display_device") {
   install_images = [ chipset_base_dir ]
   subsystem_name = "soc_p7885"
   part_name = "soc_p7885"
+  # redisp begin
+  # Redisp in place of the DRM, fbdev and GSP compositions, the software vsync,
+  # the device discovery and the session. The composer, the display and the
+  # layer stay the original sources.
+  if (redisp_wukong100_kernel) {
+    sources -= [
+      "src/display_device/composer/hdi_gfx_composition.cpp",
+      "src/display_device/core/hdi_device_interface.cpp",
+      "src/display_device/core/hdi_session.cpp",
+      "src/display_device/drm/drm_connector.cpp",
+      "src/display_device/drm/drm_crtc.cpp",
+      "src/display_device/drm/drm_device.cpp",
+      "src/display_device/drm/drm_display.cpp",
+      "src/display_device/drm/drm_encoder.cpp",
+      "src/display_device/drm/drm_plane.cpp",
+      "src/display_device/drm/drm_vsync_worker.cpp",
+      "src/display_device/drm/hdi_drm_composition.cpp",
+      "src/display_device/drm/hdi_drm_layer.cpp",
+      "src/display_device/fbdev/fb_composition.cpp",
+      "src/display_device/fbdev/fb_device.cpp",
+      "src/display_device/fbdev/fb_display.cpp",
+      "src/display_device/vsync/sorft_vsync.cpp",
+      "src/utils/display_adapter.cpp",
+    ]
+    sources += [
+      "src/display_device/redisp/hdi_device_interface.cpp",
+      "src/display_device/redisp/hdi_session.cpp",
+      "src/display_device/redisp/redisp_composition.cpp",
+      "src/display_device/redisp/redisp_device.cpp",
+      "src/display_device/redisp/redisp_display.cpp",
+      "src/display_device/redisp/redisp_vsync_worker.cpp",
+    ]
+    include_dirs += [
+      "src/display_device/redisp",
+      "${root_path}/drivers/peripheral/display/utils/include",
+    ]
+    deps -= [
+      "//device/soc/unisoc/p7885/hardware/display:display_gfx",
+      "//third_party/libdrm:libdrm",
+    ]
+    defines = [ "REDISP_BACKLIGHT_PATH=\"/sys/class/backlight/sprd_backlight/brightness\"" ]
+    if (redisp_p7885_single_submit) {
+      defines += [ "REDISP_P7885_SINGLE_SUBMIT=1" ]
+    }
+    if (redisp_p7885_direct_scanout) {
+      defines += [ "REDISP_P7885_DIRECT_SCANOUT=1" ]
+    }
+  }
+  # redisp end
 }

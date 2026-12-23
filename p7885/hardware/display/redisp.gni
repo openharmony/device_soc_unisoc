@@ -1,0 +1,30 @@
+# SPDX-License-Identifier: Apache-2.0
+# The arguments of the Redisp display path of Wukong100 (Unisoc P7885). Three
+# files read them: //device/soc/unisoc/p7885/hardware/display/BUILD.gn,
+# //device/board/revoview/wukong100/kernel/BUILD.gn and
+# //vendor/revoview/wukong100/hdf_config/uhdf/BUILD.gn.
+
+declare_args() {
+  # true builds the kernel with the Redisp driver and, for the display, buffer
+  # and graphics libraries and the device configuration, the files of the
+  # redisp directories. false, the default, builds the original DRM/KMS
+  # route, by the rules the three files have always had.
+  redisp_wukong100_kernel = false
+
+  # Single submission: one checked DMA-BUF import per client frame, for the
+  # paired SPRD driver. false follows the import with a present or a flip,
+  # two controller updates per frame and half the refresh rate.
+  redisp_p7885_single_submit = true
+
+  # Direct scan-out: a frame that is one panel-sized layer in framebuffer
+  # memory is imported as it stands; the layer is answered device
+  # composition and no client target is asked for. false answers client
+  # composition for every layer, so the client draws each frame a second
+  # time into its client target.
+  redisp_p7885_direct_scanout = true
+
+  # Framebuffer memory from the CMA heap in the buffer VDI, which goes with
+  # the kernel patch of profile redisp-cma. false keeps the original buffer
+  # VDI, for the profile redisp.
+  redisp_p7885_cma_framebuffer = true
+}

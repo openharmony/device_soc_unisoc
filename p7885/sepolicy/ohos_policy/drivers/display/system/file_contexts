@@ -11,3 +11,5 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+/dev/redisp0                     u:object_r:dev_redisp_file:s0
+/vendor/etc/ueventd\.config      u:object_r:vendor_etc_ueventd_config_file:s0
