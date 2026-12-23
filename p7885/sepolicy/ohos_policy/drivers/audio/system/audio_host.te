@@ -67,3 +67,14 @@ allow audio_host data_file:dir { search };
 allow audio_host system_etc_file:file { read open map};
 
 allow audio_host hiviewdfx_hiview_param:file { read open map };
+
+# HDF user-space client uses ioctl(fd, HDF_WRITE_READ, ...) to dispatch service
+# calls; HDF_WRITE_READ is _IO('b', 1), i.e. ioctlcmd 0x6201. It is shared by
+# all UADM service nodes labelled dev_snd_file in file_contexts:
+#   /dev/hdf_audio_primary_{dma,dai,codec,dsp}
+#   /dev/hdf_audio_detect_service (AUDIO_DEVICE_DETECT, preload=0)
+# The original audit record below was collected before file_contexts labelled
+# these nodes as dev_snd_file, so it shows tcontext dev_file; the rule is
+# aligned with the final dev_snd_file label.
+# avc:  denied  { ioctl } for  pid=682 comm="OS_IPC_4_2154" path="/dev/hdf_audio_primary_dma" dev="tmpfs" ino=398 ioctlcmd=0x6201 scontext=u:r:audio_host:s0 tcontext=u:object_r:dev_file:s0 tclass=chr_file permissive=1
+allowxperm audio_host dev_snd_file:chr_file ioctl { 0x6201 };

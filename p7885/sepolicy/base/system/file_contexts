@@ -43,5 +43,14 @@
 
 /dev/vbc_turning[0-9]*           u:object_r:dev_snd_file:s0
 /dev/audio_pipe_voice           u:object_r:dev_snd_file:s0
+# UADM audio host (vendor_revoview device_info.hcs uadm_audio / audio_cards)
+# primary_card: 4 nodes; card_detect: AUDIO_DEVICE_DETECT (preload=0)
+/dev/hdf_audio_primary_dma      u:object_r:dev_snd_file:s0
+/dev/hdf_audio_primary_codec    u:object_r:dev_snd_file:s0
+/dev/hdf_audio_primary_dai      u:object_r:dev_snd_file:s0
+/dev/hdf_audio_primary_dsp      u:object_r:dev_snd_file:s0
+/dev/hdf_audio_detect_service   u:object_r:dev_snd_file:s0
+# TODO: add /dev/hdf_audio_usb_* and HDMI nodes when those cards are enabled
+# in uadm_audio device_info.hcs and the matching kernel drivers are built.
 
 # /vendor/modules(/.*)?            u:object_r:vendor_module_file:s0
