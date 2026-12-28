@@ -78,7 +78,9 @@ struct RedispFbOverlayConfig {
 
 /* Flip/commit with a present fence: outFenceFd is a sync_file that
  * signals at the frame-start where the new buffer becomes visible
- * (CLOCK_MONOTONIC timestamps). */
+ * (CLOCK_MONOTONIC timestamps). Right behind an import whose update the
+ * hardware confirmed, nothing is submitted again: the fence has already
+ * signalled, with the time of that update. */
 struct RedispFbPresent {
     uint32_t flags;
     int32_t outFenceFd;

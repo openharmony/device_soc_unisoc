@@ -178,10 +178,7 @@ RedispComposition::RedispComposition(int fd, const RedispFbDisplayInfo &info)
 
 RedispComposition::~RedispComposition()
 {
-    if (mPresentFence >= 0) {
-        close(mPresentFence);
-        mPresentFence = -1;
-    }
+    DropPresentFence();
     Release();
 }
 
@@ -234,14 +231,17 @@ int32_t RedispComposition::Init()
 {
     (void)mInfo;
 #if REDISP_P7885_SINGLE_SUBMIT
-    /* The matching SPRD driver checks the import even with commit_wait=0.
-     * That is a build-time pairing. GET_PRESENT_INFO only tells us whether
-     * the fence path must be preserved. Fail closed on an unknown reply. */
+    /* The matching SPRD driver checks the import even with commit_wait=0,
+     * and a PRESENT right behind it gives the fence without a second
+     * update. That is a build-time pairing. GET_PRESENT_INFO only tells us
+     * whether there are fences. Fail closed on an unknown reply. */
     RedispFbPresentInfo info = {};
     info.flags = ~0u;
-    mSingleSubmit = ioctl(mFd, REDISP_FB_GET_PRESENT_INFO, &info) == 0 && info.flags == 0 &&
+    mSingleSubmit = ioctl(mFd, REDISP_FB_GET_PRESENT_INFO, &info) == 0 &&
+                    (info.flags & ~REDISP_PRESENT_CAP_FENCE) == 0 &&
                     info.reserved[0] == 0 && info.reserved[1] == 0 && info.reserved[2] == 0;
     if (mSingleSubmit) {
+        mPresentSupport = (info.flags & REDISP_PRESENT_CAP_FENCE) != 0 ? 1 : 0;
         mStartNs = MonotonicNs();
         ReportAccepted("start", mStartNs);
     }
@@ -429,6 +429,8 @@ int32_t RedispComposition::Apply(bool modeSet)
 {
     (void)modeSet;
     mApplyStatus = DISPLAY_FAILURE;
+    /* left by a frame whose Commit() failed: not this frame's */
+    DropPresentFence();
 
     /* released: the device closed the number; RedispDisplay::Commit() has
      * the one line per object, nothing here */
@@ -634,8 +636,11 @@ int32_t RedispComposition::ImportAndFlip(HdiLayerBuffer *buffer)
 
 #if REDISP_P7885_SINGLE_SUBMIT
     /* Import already submitted the primary and waited for layer update
-     * done. Leave the kernel's standalone present_count and fence alone. */
+     * done. Only the frame's fence is left to ask for. */
     if (mSingleSubmit) {
+        if (mPresentSupport != 0) {
+            AskPresentFence();
+        }
         return DISPLAY_SUCCESS;
     }
 #endif
@@ -771,13 +776,77 @@ int32_t RedispComposition::PresentFlip()
     }
 
     mPresentSupport = 1;
-    if (mPresentFence >= 0) {
-        /* previous frame's fence was never claimed */
-        close(mPresentFence);
-    }
     mPresentFence = req.outFenceFd;
     mPresentSeq = req.seq;
     return DISPLAY_SUCCESS;
+}
+
+#if REDISP_P7885_SINGLE_SUBMIT
+/*
+ * The fence of the frame the import has just shown.  The kernel answers a
+ * PRESENT right behind an import without a second update; the fence has
+ * signalled then, with the time at which the display took the import's.
+ * It is asked as a commit: if another process got its own request in
+ * between, the display is updated once more, and a commit shows what it
+ * shows already.
+ *
+ * The frame is on screen whatever the answer is.  A refusal costs it the
+ * fence, so nothing is tried again or submitted instead, and the next
+ * frame asks anew.  Refusals are logged as those of an import are.  ENOTTY
+ * is no fault: the fences were switched off (redisp.present_fence=0), and
+ * none is asked for until the display is initialised again.
+ */
+void RedispComposition::AskPresentFence()
+{
+    RedispFbPresent req = {};
+    req.flags = REDISP_PRESENT_FLAG_COMMIT_FB;
+    int err = (ioctl(mFd, REDISP_FB_PRESENT, &req) < 0) ? errno : 0;
+    char num[16];
+
+    if (err == ENOTTY) {
+        mPresentSupport = 0;
+        DISPLAY_LOGI("present fence refused with ENOTTY: switched off in the kernel, none is asked for until the "
+                     "display is initialised again");
+        KernLog(mFd, "REDISP_HDI: present fence refused with ENOTTY, none asked for until the display is "
+                     "initialised again");
+        return;
+    }
+    if (err == 0) {
+        mPresentFence = req.outFenceFd;
+        mPresentSeq = req.seq;
+        if (mFenceRefused != 0) {
+            const char *name = ErrnoName(mFenceErrno, num, sizeof(num));
+
+            DISPLAY_LOGI("present fence given after %{public}u refused (the last with %{public}s)", mFenceRefused,
+                         name);
+            KernLog(mFd, "REDISP_HDI: present fence given after %u refused (the last with %s)", mFenceRefused, name);
+            mFenceRefused = 0;
+            mFenceErrno = 0;
+        }
+        return;
+    }
+
+    bool first = (mFenceRefused == 0);
+    bool changed = (err != mFenceErrno);
+    mFenceRefused++;
+    mFenceErrno = err;
+    if (!first && !changed && mFenceRefused % kRefusedLogPeriod != 0) {
+        return;
+    }
+    const char *name = ErrnoName(err, num, sizeof(num));
+    DISPLAY_LOGE("present fence refused with %{public}s: the frame is on screen and goes without one, "
+                 "%{public}u refused in a row",
+                 name, mFenceRefused);
+    KernLog(mFd, "REDISP_HDI: present fence refused with %s, %u refused in a row", name, mFenceRefused);
+}
+#endif
+
+void RedispComposition::DropPresentFence()
+{
+    if (mPresentFence >= 0) {
+        close(mPresentFence);
+        mPresentFence = -1;
+    }
 }
 
 int RedispComposition::TakePresentFence()

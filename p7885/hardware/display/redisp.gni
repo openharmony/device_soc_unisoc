@@ -12,8 +12,9 @@ declare_args() {
   redisp_wukong100_kernel = false
 
   # Single submission: one checked DMA-BUF import per client frame, for the
-  # paired SPRD driver. false follows the import with a present or a flip,
-  # two controller updates per frame and half the refresh rate.
+  # paired SPRD driver. false follows the import with a present or a flip:
+  # with the present fences switched off (redisp.present_fence=0), two
+  # controller updates per frame and half the refresh rate.
   redisp_p7885_single_submit = true
 
   # Direct scan-out: a frame that is one panel-sized layer in framebuffer

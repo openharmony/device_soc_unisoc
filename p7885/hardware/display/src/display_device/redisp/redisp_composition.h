@@ -43,7 +43,8 @@ public:
 /*
  * Post-composition: imports the client-composited buffer into redisp via
  * DMA-BUF. The P7885 single-submission build can finish at the checked
- * import. Other configurations also request a present or legacy flip.
+ * import, and asks PRESENT for nothing but that frame's fence. Other
+ * configurations also request a present or legacy flip.
  * With REDISP_P7885_DIRECT_SCANOUT a frame that is one panel-sized layer
  * in framebuffer memory is imported as it stands instead: the layer is
  * answered device composition, and the client composes nothing.
@@ -70,8 +71,8 @@ public:
     void ForgetLayer(const HdiLayer *layer);
 #endif
 
-    /* Hand the latest present fence to the caller (ownership moves;
-     * returns -1 when the kernel lacks REDISP_FB_PRESENT). */
+    /* Hand the present fence of the last Apply() to the caller (ownership
+     * moves; -1 when that frame has none). */
     int TakePresentFence();
     /* The status the last Apply() returned, DISPLAY_FAILURE until the next
      * one: the Unisoc base HdiDisplay::Commit() does not look at the
@@ -94,6 +95,10 @@ public:
 private:
     int32_t ImportAndFlip(HdiLayerBuffer *buffer);
     int32_t PresentFlip();
+    void DropPresentFence();
+#if REDISP_P7885_SINGLE_SUBMIT
+    void AskPresentFence();
+#endif
     bool RefusedIsNew(int32_t dmabufFd);
     int32_t ImportRefused(int err, int32_t dmabufFd, int32_t w, int32_t h, int32_t have, int64_t need);
 
@@ -139,6 +144,10 @@ private:
     uint64_t mStartNs = 0;
     uint64_t mLastReportNs = 0;
     void ReportAccepted(const char *state, uint64_t now) const;
+    /* fences the kernel refused in a row and the last errno, logged as the
+     * refused imports are */
+    unsigned mFenceRefused = 0;
+    int mFenceErrno = 0;
 #endif
     /* the last eight fds whose buffer was refused and logged (unknown format
      * or padded stride): one log line per fd while it stays among them */
@@ -159,7 +168,8 @@ private:
     int mLastErrno = 0;
     static constexpr unsigned kRefusedLogPeriod = 256;
     int mPresentFence = -1;
-    /* -1 unknown, 0 kernel lacks REDISP_FB_PRESENT, 1 supported */
+    /* -1 unknown, 0 kernel lacks REDISP_FB_PRESENT or has its fences
+     * switched off, 1 supported */
     int mPresentSupport = -1;
     uint64_t mPresentSeq = 0;
     /* what the last Apply() returned, taken by TakeApplyStatus() */
