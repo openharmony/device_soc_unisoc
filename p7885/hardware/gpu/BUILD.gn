@@ -22,7 +22,6 @@ action("decrypt_gpu") {
     "$target_out_dir/lib64/liballocator.z.so",
     "$target_out_dir/lib64/libmapper.z.so",
     "$target_out_dir/lib64/libGLES_mali.z.so",
-    "$target_out_dir/lib64/libvulkan_unisoc_hal.z.so",
   ]
   script = "//device/soc/unisoc/p7885/pac/encrypt.sh"
   args = [
@@ -54,8 +53,7 @@ ohos_prebuilt_shared_library( "mapper" ){
 }
 
 ohos_prebuilt_shared_library("vulkan_unisoc_hal") {
-    deps = [ ":decrypt_gpu" ]
-    source = "$target_out_dir/lib64/libvulkan_unisoc_hal.z.so"
+    source = "lib64/libvulkan_unisoc_hal.z.so"
     relative_install_dir = "chipsetsdk"
     install_enable = true
     install_images = [ chipset_base_dir ]
