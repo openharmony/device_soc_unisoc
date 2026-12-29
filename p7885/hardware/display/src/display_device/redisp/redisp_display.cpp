@@ -14,6 +14,7 @@
  */
 
 #include "redisp_display.h"
+#include <algorithm>
 #include <cerrno>
 #include <cstdio>
 #include <cstdlib>
@@ -170,19 +171,35 @@ std::unique_ptr<HdiLayer> RedispDisplay::CreateHdiLayer(LayerType type)
 int32_t RedispDisplay::PrepareDisplayLayers(bool *needFlushFb)
 {
     int32_t ret = HdiDisplay::PrepareDisplayLayers(needFlushFb);
-    if (ret == DISPLAY_SUCCESS && needFlushFb != nullptr && mPostComp != nullptr && mPostComp->IsDirect()) {
+    if (ret != DISPLAY_SUCCESS || needFlushFb == nullptr || mPostComp == nullptr) {
+        return ret;
+    }
+    if (mPostComp->IsDirect()) {
         *needFlushFb = false;
+        return ret;
+    }
+    /* The base lists a layer once, when it writes its answer over the type.
+     * A client that then gives the frame up keeps the types of its last
+     * complete frame, does not send a type that equals the one kept, and
+     * leaves a layer it holds as device-composed out of its target. */
+    mChangeLayers.clear();
+    for (HdiLayer *layer : mLayers) {
+        if (layer->IsVisible()) {
+            mChangeLayers.push_back(layer);
+        }
     }
     return ret;
 }
 
 int32_t RedispDisplay::DestroyLayer(uint32_t layerId)
 {
-    if (mPostComp != nullptr) {
-        auto iter = mLayersMap.find(layerId);
-        if (iter != mLayersMap.end()) {
-            mPostComp->ForgetLayer(iter->second.get());
+    auto iter = mLayersMap.find(layerId);
+    if (iter != mLayersMap.end()) {
+        HdiLayer *layer = iter->second.get();
+        if (mPostComp != nullptr) {
+            mPostComp->ForgetLayer(layer);
         }
+        mChangeLayers.erase(std::remove(mChangeLayers.begin(), mChangeLayers.end(), layer), mChangeLayers.end());
     }
     return HdiDisplay::DestroyLayer(layerId);
 }
