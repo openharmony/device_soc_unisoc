@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: Apache-2.0
+# Wukong100 uses the Unisoc allocator. Only the composer opens Redisp.
+type dev_redisp_file, dev_attr;
+allow ueventd dev_redisp_file:chr_file { getattr relabelto setattr };
+allow composer_host dev_redisp_file:chr_file { getattr ioctl open read write };
+
+# Display info, commit, wait, flip, import, release, log and presentation.
+allowxperm composer_host dev_redisp_file:chr_file ioctl { 0x5201 0x5202 0x5204 0x5205 0x5207 0x5208 0x520a 0x520c 0x520d };
+
+# Read the vendor rule that assigns /dev/redisp0 to composer_host at coldplug.
+type vendor_etc_ueventd_config_file, vendor_file_attr, vendor_etc_file_attr, file_attr;
+allow ueventd vendor_etc_ueventd_config_file:file { getattr open read };
