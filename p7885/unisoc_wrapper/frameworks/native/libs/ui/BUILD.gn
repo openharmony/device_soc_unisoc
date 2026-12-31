@@ -21,3 +21,11 @@ ohos_prebuilt_shared_library("ui") {
     subsystem_name = "${SUBSYSTEM_NAME}"
     part_name = "${PART_NAME}"
 }
+
+ohos_prebuilt_shared_library("gralloc5_loader") {
+    source = "lib64/libgralloc5_loader.z.so"
+    install_enable = true
+    install_images = [ chipset_base_dir ]
+    subsystem_name = "${SUBSYSTEM_NAME}"
+    part_name = "${PART_NAME}"
+}

@@ -34,7 +34,6 @@ ohos_prebuilt_shared_library( "allocator" ){
     deps = [ ":decrypt_gpu" ]
     source = "$target_out_dir/lib64/liballocator.z.so"
     relative_install_dir = "hw"
-    symlink_target_name = [ "android.hardware.graphics.allocator@4.0-impl.so" ]
 
     install_enable = true
     install_images = [ chipset_base_dir ]
@@ -46,8 +45,16 @@ ohos_prebuilt_shared_library( "mapper" ){
     deps = [ ":decrypt_gpu" ]
     source = "$target_out_dir/lib64/libmapper.z.so"
     relative_install_dir = "hw"
-    symlink_target_name = [ "android.hardware.graphics.mapper@4.0-impl.so" ]
 
+    install_enable = true
+    install_images = [ chipset_base_dir ]
+    part_name = "${PART_NAME}"
+    subsystem_name = "${SUBSYSTEM_NAME}"
+}
+
+ohos_prebuilt_shared_library("vulkan_unisoc_hal") {
+    source = "lib64/libvulkan_unisoc_hal.z.so"
+    relative_install_dir = "chipsetsdk"
     install_enable = true
     install_images = [ chipset_base_dir ]
     part_name = "${PART_NAME}"
@@ -87,6 +94,7 @@ group("gpu_vendor"){
         ":decrypt_gpu",
         ":allocator",
         ":mapper",
+        ":vulkan_unisoc_hal",
         ":GLES_mali",
         ":uis_vulkan_0.01_json",
     ]

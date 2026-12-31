@@ -75,8 +75,10 @@
                 <filteritem type="filepath" name="wukong100/kernel/mkboot/lib64/libc++.so" desc="打包工具，不能加其他注释"/>
             </filefilter>
             <filefilter name="defaultPolicyFilter" desc="Filters for compatibility, license header policies">
+                <filteritem type="filepath" name="p7885/hardware/gpu/lib64/gpu[.]tar[.]gz[.]gpg" desc="Encrypted GPU archive tracked by Git LFS. Neither the binary nor its pointer can carry a source header."/>
             </filefilter>
             <filefilter name="copyrightPolicyFilter" desc="Filters for copyright header policies">
+                <filteritem type="filepath" name="p7885/hardware/gpu/lib64/gpu[.]tar[.]gz[.]gpg" desc="Encrypted GPU archive tracked by Git LFS. Neither the binary nor its pointer can carry a source header."/>
             </filefilter>
             <filefilter name="licenseFileNamePolicyFilter" desc="Filters for LICENSE file policies">
             </filefilter>

@@ -58,6 +58,8 @@ typedef struct {
     NativeHandle *handle;
 } AdapterGraphicBuffer;
 
+int32_t AdapterGraphicBufferInitialize(void);
+
 /**
  * @brief Allocate a graphic buffer.
  * @param width Buffer width
@@ -82,7 +84,7 @@ void AdapterGraphicBufferFree(void *buffer);
  * @param buffer Pointer returned by AdapterGraphicBufferAllocate
  * @return NativeHandle* The native handle (mirrors native_handle_t layout)
  */
-NativeHandle* AdapterGraphicBufferGetHandle(void *buffer);
+const NativeHandle* AdapterGraphicBufferGetHandle(void *buffer);
 
 #ifdef __cplusplus
 }

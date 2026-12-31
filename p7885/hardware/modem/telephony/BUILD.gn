@@ -14,7 +14,6 @@
 import("//build/ohos.gni")
 import("//device/soc/unisoc/p7885/soc_common.gni")
 
-#RIL_ADAPTER = "//unisoc_p7885_property/telephony"
 
 
 ohos_prebuilt_etc("modem_cp_info") {
